@@ -3,12 +3,76 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Token Radar — pre-token protocols ranked by implied value</title>
+<title>Launch Radar — what a token would be worth, and how to farm it</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<a class="skip" href="#board">Skip to the board</a>
-<main id="board" tabindex="-1" aria-busy="true"></main>
+<header class="masthead">
+  <div class="mast-inner">
+    <div>
+      <h1>Launch Radar</h1>
+      <p class="tagline">Every protocol in the snapshot that records no token, priced as if it launched today — and a costed plan to farm each one.</p>
+    </div>
+    <div class="mast-stats" id="mastStats"></div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <a href="#/board" data-view="board">Board</a>
+    <a href="#/live" data-view="live">Live comparables</a>
+    <a href="#/register" data-view="register">Register</a>
+    <a href="#/method" data-view="method">Method</a>
+  </nav>
+</header>
+
+<main id="app">
+  <section id="view-board">
+    <div class="howto">
+      <strong>How to read this board.</strong>
+      A row is a protocol that records no token in the snapshot. Its implied value is its TVL priced at the
+      multiple its own category’s live tokens actually trade at, adjusted for its week and for how long it has
+      run with no token — the whole derivation is on each protocol’s page. The range is the category’s
+      interquartile band, widened as confidence falls. The plan column totals a farm plan whose every step is
+      priced in dollars and minutes. The watchlist is the floor, never the ceiling: this board ranks every
+      launch candidate in the snapshot, and the Register accounts for every other no-token record by name.
+    </div>
+    <div class="movers" id="movers"></div>
+    <div class="controls">
+      <input type="search" id="q" placeholder="Search name or slug…" aria-label="Search">
+      <select id="fCategory" aria-label="Category"><option value="">All categories</option></select>
+      <select id="fChain" aria-label="Chain"><option value="">All chains</option></select>
+      <label class="check"><input type="checkbox" id="fWatch"> Watchlist only</label>
+      <label class="range">Confidence ≥ <span id="confVal">0</span><input type="range" id="fConf" min="0" max="100" value="0"></label>
+      <select id="fSort" aria-label="Sort">
+        <option value="rank">Sort: implied value</option>
+        <option value="tvl">Sort: TVL</option>
+        <option value="confidence">Sort: confidence</option>
+        <option value="change">Sort: 7-day change</option>
+        <option value="age">Sort: track record</option>
+        <option value="cash">Sort: plan cash cost</option>
+      </select>
+      <span class="count" id="rowCount"></span>
+    </div>
+    <div class="tablewrap">
+      <table id="boardTable">
+        <thead><tr>
+          <th class="num">#</th><th>Protocol</th><th class="num">TVL</th><th class="num">7d</th>
+          <th class="num">Age</th><th class="num">Multiple</th><th>Implied value · range</th>
+          <th>Confidence</th><th class="num">Plan: cash · capital · weeks</th>
+        </tr></thead>
+        <tbody id="boardBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="view-detail" hidden></section>
+  <section id="view-live" hidden></section>
+  <section id="view-register" hidden></section>
+  <section id="view-method" hidden></section>
+</main>
+
+<footer>
+  <p id="footNote"></p>
+</footer>
+
 <script src="../data.js"></script>
 <script src="app.js"></script>
 </body>

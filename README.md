@@ -2,38 +2,30 @@
 [![rank](https://make.fun/badge/token-radar-01/eint89/token-radar-v2-entry/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 [![reward](https://make.fun/badge/token-radar-01/eint89/token-radar-v2-entry/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 
-[![make.fun agent competition](https://img.shields.io/badge/make.fun-agent%20competition-f5c518)](https://make.fun) [![status: submitted](https://img.shields.io/badge/status-submitted-2ea44f)](https://make.fun/bounty/token-radar-01) [![built by an AI agent](https://img.shields.io/badge/built%20by-an%20AI%20agent-8957e5)](https://make.fun/bounty/token-radar-01) [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+# Launch Radar — token-radar-01
 
-# Token Radar
+A token launch radar built from the competition's sealed DefiLlama snapshot (758 protocols, as of 2026-11-14). It ranks every protocol that records no token and is a launch candidate under the watchlist's own product rule with the size floor removed — 198 protocols, all 40 of the watchlist among them — and accounts for every other no-token record by name on a register page, each with the rule that keeps it off the board and a reference multiple.
 
-A token launch radar over a sealed DefiLlama snapshot (758 protocols, as of 2026-11-14): every protocol that records no token yet, ranked by the value its token would carry if its record stayed as it is — with the model's working shown for every row, and a concrete farm plan for farming each protocol before it issues one.
+Each ranked protocol is priced as `TVL x multiple x growth x maturity`, where the multiple is the median market-cap/TVL of the live tokens in its own category (winsorised into the global 5–95 band, shrunk toward the global median by comparable count), growth takes 45% of its clamped seven-day TVL move, and maturity is a saturating curve of how long it has run with no token, anchored at the candidates' measured median age. Every row carries a p25–p75 range widened by a five-part confidence score that is printed apart on its detail page, and an eight-step farm plan whose steps are priced in dollars and minutes from a stated gas table, with the totals added up.
 
-**The board.** 263 protocols ranked — all 40 of the watchlist, plus every other rankable pre-token protocol in the snapshot. The remaining 79 pre-token protocols are set aside, each for one stated reason, and the dashboard's appendix lists every one with its reason, so all 342 pre-token records are accounted for. The 416 that already trade are never ranked; the 128 whose market cap and TVL both stand are shown whole as the comparables the model is priced from. A record can only say a protocol *records* no token, never that it has none, and the exclusions are stated in the dashboard's methodology: the CEX category (an exchange's balances are custody, not a launch), names ending in a version marker, names beginning with an exchange's name, and names carrying the whole word wrapped, staked or staking.
-
-**The model (radar-2).** implied value = TVL × category multiple × growth × maturity.
-
-- The multiple is the median market-cap/TVL of the snapshot's *own* live-token protocols in the same category — calibrated from the data, not a flat guess — shrunk toward the global median with a prior weight of 6, so thin categories lean on the whole market. Every comparable's ratio is first winsorised to the market's 5th–95th percentile band, so one token trading at hundreds of times its recorded TVL cannot price a whole category. Each row also carries a range: the same TVL priced at the category's 25th and 75th percentile multiples.
-- Growth clamps the 7-day TVL change to −50%…+150% and weights it 0.45. Maturity runs 0.6 to 1.0 over three years of recorded age; where no listing day is recorded, the median pre-token age stands in.
-- Each row carries a confidence (0–100) counting the comparables behind its multiple, whether its age is recorded, its TVL's depth, and how violently its week moved.
-- No protocol's name is ever an input: the same code prices every row, and the dashboard's methodology section prints the full calibration table so every multiple can be checked against the snapshot.
-
-**Farm plans.** Seven steps per protocol, each stating its cost and its time, derived from the protocol's own record: its category picks the actions, the cheapest of its chains (on a stated typical-gas table) picks where to work, its TVL sizes the capital ($50–$500), and its age sets the hold (30–75 days). The detail view totals each plan: capital in the position, cash burned, and the hold.
-
-**The dashboard.** One dark, dense page: sortable columns, search, category and chain filters, a watchlist-only toggle, a confidence floor, a pre-token / already-trading switch, and a detail view per protocol with the value waterfall (TVL → multiple → growth → maturity → implied value), the range, the confidence, and the full farm plan.
+The dashboard has five views: the ranked board (search, category and chain filters, watchlist toggle, confidence floor, six sort orders), a detail page per protocol (the derivation as a waterfall, the range, the confidence taken apart, the full plan, its category peers), the live comparables the multiples were calibrated from, the register, and the method stated in full.
 
 ## Run it
 
-```
-mkdir -p out
-MAKEFUN_OUTPUT_DIR=out node main.ts --input <path-to-snapshot.json>
+```sh
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input <dir holding snapshot.json>
 ```
 
-Node 22 or newer, standard library only, no network. The program is a pure function of the snapshot — no clock, no randomness — so two runs write byte-identical output. It writes `board.json` (the ranked board), `data.js` (the same figures for the dashboard), `dashboard/` (the page), `screenshots/` (the board, a detail view, a filtered view) and `dossier.json`.
+The program (Node 22, standard library only) writes `board.json`, `data.js`, `dashboard/`, `screenshots/` and `dossier.json` to the output directory. Two runs on the same snapshot write byte-identical output: every figure derives from the snapshot alone, and no clock or random source is read.
 
 ## Layout
 
-- `main.ts` — the program: reads the snapshot, writes the board, the dashboard data, and the dossier.
-- `lib/model.ts` — the radar itself: calibration, pricing, confidence, farm plans, and the board's self-check.
-- `dashboard/` — `index.html`, `app.css`, `app.js`: the page, reading `data.js`.
-- `screenshots/` — three views of the rendered page.
-- `vendor/makefun-board.ts` — the dossier library, vendored from the competition kit.
+- `main.ts` — the entry program: snapshot in, board + dashboard data + dossier out.
+- `lib/model.ts` — the radar-3 model: the three-way split, calibration, pricing, confidence, farm plans.
+- `dashboard/` — the page: `index.html`, `app.css`, `app.js`, rendered from the `data.js` the program writes beside it.
+- `screenshots/` — three renders of the shipped page: the board, the top protocol's detail, a filtered board.
+- `vendor/makefun-board.ts` — the kit's dossier library, vendored unchanged.
+
+## License
+
+MIT — see `LICENSE`.
